@@ -1,0 +1,467 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#fff8ed">
+    <meta name="description" content="ベントルは、プロフィールを登録して教科や単元を学べる子ども向けの学習アプリです。">
+    <title>ベントル</title>
+    <link rel="stylesheet" href="styles.css?v=20261229-japanese-correct-sound">
+    <script type="module" src="app.js?v=20261229-japanese-correct-sound"></script>
+  </head>
+  <body>
+    <div class="page-shell">
+      <header class="site-header">
+        <a class="brand" href="./" aria-label="ベントル ホーム">
+          <span class="brand-mark" aria-hidden="true">＋</span>
+          <span>ベントル</span>
+        </a>
+        <p class="header-note">たのしく、できた！をふやそう</p>
+      </header>
+
+      <main class="main-content" id="main-content">
+        <p class="storage-notice" id="storage-notice" role="status" aria-live="polite" hidden></p>
+
+        <section class="card dashboard-card" id="dashboard-screen" aria-labelledby="dashboard-title">
+          <div class="dashboard-header">
+            <div class="dashboard-heading">
+              <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span><span id="dashboard-eyebrow-text">きょうのべんきょう</span></p>
+              <h1 id="dashboard-title" tabindex="-1">きょうはどれをする？</h1>
+            </div>
+            <div class="dashboard-controls" id="dashboard-controls">
+              <button class="text-button settings-open-button" id="open-settings-button" type="button">⚙ 設定</button>
+              <div class="profile-switcher">
+                <label for="profile-select">あそぶ人</label>
+                <div class="profile-select-row">
+                  <img class="profile-avatar profile-select-avatar" id="profile-select-avatar" alt="" aria-hidden="true">
+                  <select id="profile-select" aria-label="あそぶ人をえらぶ"></select>
+                </div>
+                <button class="add-profile-button" id="show-profile-form-button" type="button">＋ ついか</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="dashboard-greeting" id="dashboard-greeting">
+            <h2><span id="active-profile-name"></span>さん、こんにちは！</h2>
+            <p>やりたい教科をえらんでね。</p>
+          </div>
+
+          <div class="first-profile-registration" id="first-profile-registration" hidden>
+            <p>名前と学習の記録は、このブラウザーに保存されるよ。</p>
+          </div>
+          <form class="profile-form" id="profile-form" aria-label="プロフィールの登録" hidden>
+            <label id="profile-name-label" for="profile-name">なまえ</label>
+            <div class="profile-form-row">
+              <input id="profile-name" name="profile-name" type="text" maxlength="12" autocomplete="off" required>
+              <button class="small-primary-button" id="profile-form-submit-button" type="submit">登録する</button>
+              <button class="small-secondary-button" id="cancel-profile-form-button" type="button">やめる</button>
+            </div>
+            <p class="profile-form-message" id="profile-form-message" role="status" aria-live="polite"></p>
+          </form>
+
+          <div class="section-title-row" id="dashboard-section-title-row">
+            <h2>教科の進みぐあい</h2>
+            <p>えらぶと単元がみられるよ</p>
+          </div>
+          <div class="subject-grid" id="subject-grid"></div>
+          <p class="helper-copy" id="dashboard-helper-copy">プロフィールと学習の記録は、このブラウザーに保存されるよ。</p>
+        </section>
+
+        <section class="card settings-card" id="settings-screen" aria-labelledby="settings-title" hidden>
+          <div class="screen-toolbar">
+            <button class="text-button" id="back-to-dashboard-from-settings-button" type="button">← トップへ</button>
+            <span class="current-profile-label" id="settings-profile-label"></span>
+          </div>
+          <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span>せってい</p>
+          <h1 class="page-title" id="settings-title" tabindex="-1">あそびのせってい</h1>
+          <p class="page-description">せっていは、えらんでいるプロフィールごとに保存されるよ。</p>
+          <div class="setting-row">
+            <div>
+              <h2>正解・効果音</h2>
+              <p>正解したときや、壁・建物・ドアにぶつかったとき、池に入ろうとしたときに音がなるよ。</p>
+            </div>
+            <button
+              class="sound-toggle"
+              id="settings-sound-toggle"
+              type="button"
+              aria-label="効果音をオフにする"
+              aria-pressed="true"
+            >効果音 ON</button>
+          </div>
+        </section>
+
+        <p class="sound-status" id="sound-status" role="status" aria-live="polite" hidden></p>
+
+        <section class="card unit-card-page" id="unit-screen" aria-labelledby="unit-title" hidden>
+          <div class="screen-toolbar">
+            <button class="text-button" id="back-to-dashboard-button" type="button">← トップへ</button>
+            <span class="current-profile-label" id="unit-profile-label"></span>
+          </div>
+          <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span><span id="unit-subject-label">算数</span></p>
+          <h1 class="page-title" id="unit-title" tabindex="-1">算数の単元</h1>
+          <p class="page-description" id="unit-description">やってみたい単元をえらんでね。</p>
+
+          <div id="math-units-view">
+            <div class="unit-groups" id="math-unit-list"></div>
+          </div>
+          <div id="programming-units-view" hidden>
+            <div class="unit-groups" id="programming-unit-list"></div>
+          </div>
+          <div id="japanese-units-view" hidden>
+            <div class="unit-groups" id="japanese-unit-list"></div>
+          </div>
+          <div class="preparing-view" id="subject-preparing-view" hidden>
+            <div class="preparing-symbol" aria-hidden="true">…</div>
+            <span class="preparing-badge">準備中</span>
+            <p class="preparing-message" id="preparing-message"></p>
+            <p class="preparing-note">べんきょうできるようになったら、ここに単元がふえるよ。</p>
+          </div>
+        </section>
+
+        <section class="card japanese-practice-screen" id="japanese-practice-screen" aria-labelledby="japanese-title" hidden>
+          <div class="screen-toolbar">
+            <button class="text-button" id="japanese-back-to-units-button" type="button">← 単元へ</button>
+            <span class="current-profile-label" id="japanese-profile-label"></span>
+          </div>
+          <div class="japanese-practice-heading">
+            <div>
+              <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span>国語・れんしゅう</p>
+              <h1 class="page-title" id="japanese-title" tabindex="-1">ことばを れんしゅうしよう</h1>
+              <p class="page-description" id="japanese-description"></p>
+            </div>
+          </div>
+          <div class="japanese-progress-area">
+            <p class="japanese-unit-progress-copy" id="japanese-unit-progress-copy"></p>
+            <div
+              class="japanese-unit-progress"
+              id="japanese-unit-progress"
+              role="progressbar"
+              aria-label="単元のセット進捗"
+              aria-valuemin="0"
+              aria-valuemax="1"
+              aria-valuenow="0"
+              aria-valuetext="0セットクリア"
+            >
+              <span class="japanese-unit-progress-fill" id="japanese-unit-progress-fill"></span>
+            </div>
+            <p class="japanese-set-count" id="japanese-set-count"></p>
+          </div>
+          <div class="japanese-reading-navigation" id="japanese-reading-navigation" hidden>
+            <button class="small-secondary-button" id="japanese-go-to-material-button" type="button">本文へ</button>
+            <button class="small-secondary-button" id="japanese-go-to-question-button" type="button">問題へ</button>
+          </div>
+          <div class="japanese-practice-layout" id="japanese-practice-layout">
+            <section class="japanese-material-panel" id="japanese-material-panel" aria-labelledby="japanese-material-title" hidden>
+              <h2 id="japanese-material-title" tabindex="-1"></h2>
+              <div class="japanese-material-content" id="japanese-material-content"></div>
+            </section>
+            <section class="japanese-question-panel" id="japanese-question-panel" aria-labelledby="japanese-question-title">
+              <p class="japanese-question-count" id="japanese-question-count"></p>
+              <h2 class="japanese-question-title" id="japanese-question-title" tabindex="-1"></h2>
+              <p class="japanese-question-prompt" id="japanese-question-prompt"></p>
+              <div class="japanese-response-parts" id="japanese-response-parts"></div>
+              <div class="japanese-answer-actions">
+                <button class="button primary-button" id="japanese-submit-button" type="button">こたえをたしかめる</button>
+                <button class="button primary-button japanese-next-button" id="japanese-next-button" type="button" hidden>つぎへ</button>
+              </div>
+              <p class="japanese-feedback" id="japanese-feedback" role="status" aria-live="polite" aria-atomic="true"></p>
+              <button
+                class="small-secondary-button japanese-hint-toggle"
+                id="japanese-hint-toggle"
+                type="button"
+                aria-expanded="false"
+                aria-controls="japanese-hint-panel"
+              >💡 ヒント</button>
+              <aside class="japanese-hint-panel" id="japanese-hint-panel" role="note" hidden>
+                <span class="japanese-hint-icon" aria-hidden="true">💡</span>
+                <span class="japanese-hint-label">ヒント</span>
+                <span class="japanese-hint-text" id="japanese-hint-text"></span>
+              </aside>
+            </section>
+          </div>
+          <p class="japanese-practice-status" id="japanese-practice-status" role="status" aria-live="polite" aria-atomic="true"></p>
+        </section>
+
+        <section class="card result-card japanese-result-card" id="japanese-result-screen" aria-labelledby="japanese-result-title" hidden>
+          <div class="result-symbol" aria-hidden="true">あ</div>
+          <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span>国語のけっか</p>
+          <h1 id="japanese-result-title" tabindex="-1">単元クリア！</h1>
+          <p class="result-stage-name" id="japanese-result-summary"></p>
+          <div class="score-display" aria-label="クリアしたセットの数">
+            <span class="score-number" id="japanese-result-sets-cleared">0</span>
+            <span class="score-total">/ <span id="japanese-result-sets-total">0</span><br>セットクリア</span>
+          </div>
+          <span class="unit-completion-badge result-unit-badge" id="japanese-result-badge">★ 単元クリア</span>
+          <div class="result-actions unit-result-actions" id="japanese-result-actions">
+            <button class="button primary-button" id="japanese-next-item-button" type="button" hidden></button>
+            <button class="button primary-button result-return-button" id="japanese-result-return-button" type="button">単元一覧へ戻る</button>
+          </div>
+          <p class="result-next-guidance" id="japanese-next-item-guidance" role="status" aria-live="polite" aria-atomic="true" hidden></p>
+          <p class="helper-copy">単元一覧から、つぎにあそぶ単元をえらべるよ。</p>
+        </section>
+
+        <section class="card concept-intro-card" id="concept-intro-screen" aria-labelledby="concept-intro-title" hidden>
+          <div class="screen-toolbar">
+            <button class="text-button" id="concept-intro-back-button" type="button">← もどる</button>
+          </div>
+          <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span>あたらしいブロック</p>
+          <h1 class="page-title" id="concept-intro-title" tabindex="-1">ブロックのつかいかた</h1>
+          <p class="concept-intro-lead" id="concept-intro-lead"></p>
+          <p class="concept-intro-explanation" id="concept-intro-explanation"></p>
+          <section class="concept-intro-when" aria-labelledby="concept-intro-when-title">
+            <h2 id="concept-intro-when-title">こんなときにべんり</h2>
+            <p id="concept-intro-helps-when"></p>
+          </section>
+          <section class="concept-intro-example-panel" aria-labelledby="concept-intro-example-label">
+            <h2 id="concept-intro-example-label">たとえば</h2>
+            <div class="concept-intro-example" id="concept-intro-example"></div>
+          </section>
+          <button class="button primary-button" id="concept-intro-start-button" type="button">やってみよう</button>
+        </section>
+
+        <section class="card programming-card" id="programming-screen" aria-labelledby="programming-title" hidden>
+          <div class="screen-toolbar">
+            <button class="text-button" id="back-to-programming-units-button" type="button">← 単元へ</button>
+            <span class="current-profile-label" id="programming-profile-label"></span>
+          </div>
+          <div class="programming-heading">
+            <div>
+              <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span>Function Block</p>
+              <h1 class="page-title" id="programming-title" tabindex="-1">キャラクターをうごかそう</h1>
+            </div>
+            <span class="unit-completion-badge" id="programming-completion-badge" hidden>★ 単元クリア</span>
+          </div>
+          <p class="page-description" id="programming-description">ブロックをならべて、ゴールまでの道をつくろう。</p>
+          <button class="small-secondary-button programming-concept-intro-button" id="programming-concept-intro-button" type="button" hidden>この単元のせつめい</button>
+          <div class="programming-level-nav" id="programming-level-nav" aria-label="パズルをえらぶ"></div>
+          <div class="programming-puzzle-heading">
+            <span id="programming-level-count">パズル 1 / 3</span>
+            <h2 id="programming-level-title">まっすぐすすもう</h2>
+          </div>
+          <p class="programming-instructions" id="programming-instructions">「前へ進む」を2つならべて、ゴールをめざそう。</p>
+          <button
+            class="small-secondary-button programming-guidance-toggle"
+            id="programming-guidance-toggle"
+            type="button"
+            aria-expanded="false"
+            aria-controls="programming-guidance-hint"
+          >💡 ヒント</button>
+          <aside class="programming-guidance-hint" id="programming-guidance-hint" role="note" hidden>
+            <span class="programming-guidance-icon" aria-hidden="true">💡</span>
+            <span class="programming-guidance-label">ヒント</span>
+            <span class="programming-guidance-text" id="programming-guidance-text"></span>
+          </aside>
+
+          <div class="programming-workspace">
+            <section class="program-board-panel" aria-labelledby="board-heading">
+              <h3 id="board-heading">ぼうけんマップ</h3>
+              <div class="programming-board" id="programming-board" role="img" aria-label="キャラクターのマップ"></div>
+              <p class="board-legend" id="programming-board-legend"><span>● キャラクター</span><span>★ ゴール</span><span>━ 壁（マスの間）</span><span>≈ 池</span><span>▤ 建物</span></p>
+              <aside class="program-companion-rules" id="programming-companion-rules" aria-labelledby="programming-companion-rules-title" hidden>
+                <div class="program-companion-rules-heading">
+                  <h4 id="programming-companion-rules-title">仲間のルール</h4>
+                  <span class="program-companion-rules-badge">あらかじめ設定・配置不要</span>
+                </div>
+                <ol class="program-companion-rule-list" id="programming-companion-rules-list"></ol>
+              </aside>
+              <p class="programming-variable-display" id="programming-variable-display" role="status" aria-live="polite" hidden></p>
+            </section>
+            <section class="program-sequence-panel" aria-labelledby="sequence-heading">
+              <h3 id="sequence-heading">ブロックのじゅんばん</h3>
+              <div class="programming-sequence-scope">
+                <span id="programming-sequence-scope-label">追加先：プログラム全体</span>
+                <label class="program-insertion-point-label" for="programming-insertion-point">追加する位置</label>
+                <select class="program-insertion-point" id="programming-insertion-point" aria-label="ブロックを追加する位置">
+                  <option value="append">いちばん後ろ</option>
+                </select>
+                <button class="small-secondary-button" id="programming-sequence-scope-up" type="button" hidden>外へ戻る</button>
+              </div>
+              <nav class="program-sequence-breadcrumbs" id="programming-sequence-breadcrumbs" aria-label="プログラム内の場所" hidden></nav>
+              <p class="program-sequence-help">ドラッグで好きな場所へ。点線の中はくり返しの中だよ。キーボードでは「追加する位置」と↑↓を使おう。</p>
+              <ol class="programming-sequence program-sequence-main" id="programming-sequence" aria-label="ならべたブロック"></ol>
+              <p class="program-sequence-description" id="programming-sequence-description" role="status" aria-live="polite" aria-atomic="true" aria-hidden="true"></p>
+              <div class="program-block-picker" id="programming-block-picker" role="group" aria-label="Function Blockをえらぶ"></div>
+              <section class="function-block-inspector" id="function-block-inspector" aria-labelledby="function-block-inspector-title" hidden>
+                <div class="function-block-inspector-heading">
+                  <h3 id="function-block-inspector-title" tabindex="-1">Function Blockの中身</h3>
+                  <button class="small-secondary-button" id="function-block-inspector-close" type="button">閉じる</button>
+                </div>
+                <ol class="function-block-contents" id="function-block-inspector-contents"></ol>
+              </section>
+              <details class="custom-block-editor" id="custom-block-editor" hidden>
+                <summary>じぶんのFunction Blockを作る</summary>
+                <label for="custom-block-name">ブロックのなまえ</label>
+                <input id="custom-block-name" type="text" maxlength="16" autocomplete="off" value="わたしのブロック">
+                <p class="custom-block-hint" id="custom-block-hint">くり返し使いたい動きをえらんで、ブロックにしよう。</p>
+                <div class="custom-block-insertion">
+                  <label for="custom-block-insertion-point">追加する位置</label>
+                  <select id="custom-block-insertion-point" aria-label="Function Blockへ追加する位置">
+                    <option value="append">いちばん後ろ</option>
+                  </select>
+                </div>
+                <ol class="programming-sequence custom-block-sequence" id="custom-block-sequence" aria-label="作るFunction Blockの中身"></ol>
+                <p class="custom-block-order-help">ドラッグで好きな場所へ。ドラッグしないときは、追加する位置や↑↓ボタンを使おう。</p>
+                <div class="program-block-picker" id="custom-block-picker" role="group" aria-label="Function Blockに入れる動きをえらぶ"></div>
+                <div class="custom-block-actions">
+                  <button class="small-secondary-button" id="save-custom-block-button" type="button">このブロックを作る</button>
+                  <button class="small-secondary-button" id="clear-custom-block-button" type="button">中身をけす</button>
+                </div>
+                <p class="custom-block-status" id="custom-block-status" role="status" aria-live="polite"></p>
+              </details>
+              <p class="programming-status" id="programming-status" role="status" aria-live="polite" aria-atomic="true">ブロックをえらんでプログラムをつくろう。</p>
+              <div class="programming-actions">
+                <button class="button primary-button" id="programming-run-button" type="button">実行</button>
+                <button class="small-secondary-button" id="programming-reset-button" type="button">リセット</button>
+                <button class="small-secondary-button" id="programming-skip-question-button" type="button" hidden>この問題をとばす</button>
+              </div>
+            </section>
+          </div>
+          <p class="helper-copy">ブロックのじゅんばんを考えて、キャラクターをゴールへつれていこう。</p>
+        </section>
+
+        <section class="card result-card programming-result-card" id="programming-result-screen" aria-labelledby="programming-result-title" hidden>
+          <div class="result-symbol" aria-hidden="true">★</div>
+          <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span>プログラミングのけっか</p>
+          <h1 id="programming-result-title" tabindex="-1">プログラミング単元クリア！</h1>
+          <p class="result-stage-name" id="programming-result-summary">3つのパズルをぜんぶクリアしたよ。</p>
+          <div class="score-display" aria-label="クリアしたパズルの数">
+            <span class="score-number" id="programming-result-score">3</span>
+            <span class="score-total">/ <span id="programming-result-total">3</span><br>パズルクリア</span>
+          </div>
+          <span class="unit-completion-badge result-unit-badge" id="programming-result-badge">★ 単元クリア</span>
+          <div class="result-actions unit-result-actions" id="programming-result-actions">
+            <button class="button primary-button" id="programming-next-item-button" type="button" hidden></button>
+            <button class="button primary-button result-return-button" id="programming-result-return-button" type="button">単元一覧へ戻る</button>
+          </div>
+          <p class="result-next-guidance" id="programming-next-item-guidance" role="status" aria-live="polite" aria-atomic="true" hidden></p>
+          <p class="helper-copy">単元一覧から、プログラミングの進みぐあいを見られるよ。</p>
+        </section>
+
+        <section class="card result-card milestone-result-card" id="milestone-result-screen" aria-labelledby="milestone-result-title" hidden>
+          <div class="milestone-celebration" id="milestone-result-celebration" aria-hidden="true">✨ 🏆 ✨</div>
+          <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span><span id="milestone-result-subject">チャレンジ</span></p>
+          <div class="result-symbol milestone-result-symbol" id="milestone-result-symbol" aria-hidden="true">🏆</div>
+          <h1 id="milestone-result-title" tabindex="-1">チャレンジのけっか</h1>
+          <p class="result-stage-name" id="milestone-result-summary"></p>
+          <div class="score-display" aria-label="チャレンジのスコア">
+            <span class="score-number" id="milestone-result-score">0</span>
+            <span class="score-total">/ <span id="milestone-result-total">10</span><br>もんクリア</span>
+          </div>
+          <span class="unit-completion-badge milestone-trophy-badge" id="milestone-result-badge" hidden>🏆 トロフィー</span>
+          <button class="button primary-button" id="milestone-result-return-button" type="button">単元一覧へ戻る</button>
+          <p class="helper-copy" id="milestone-result-helper"></p>
+        </section>
+
+        <section class="card stage-card-page" id="stage-screen" aria-labelledby="stage-title" hidden>
+          <div class="screen-toolbar">
+            <button class="text-button" id="back-to-math-units-button" type="button">← 算数の単元</button>
+            <span class="current-profile-label" id="stage-profile-label"></span>
+          </div>
+          <div class="stage-heading-row">
+            <div>
+              <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span>さんすうチャレンジ</p>
+              <h1 class="page-title" id="stage-title" tabindex="-1">20までのたし算・ひき算</h1>
+            </div>
+            <span class="unit-completion-badge" id="unit-completion-badge" hidden>★ 単元クリア</span>
+          </div>
+          <p class="page-description" id="stage-description">5つのステージをクリアしよう。</p>
+          <div class="stage-overview">
+            <span id="stage-progress-label">0 / 5 ステージクリア</span>
+            <div
+              class="stage-progress-track"
+              id="unit-stage-progress"
+              role="progressbar"
+              aria-label="単元のステージ進みぐあい"
+              aria-valuemin="0"
+              aria-valuemax="5"
+              aria-valuenow="0"
+            >
+              <div class="stage-progress-fill" id="unit-stage-progress-fill"></div>
+            </div>
+          </div>
+          <div class="stage-grid" id="stage-grid"></div>
+          <p class="helper-copy" id="stage-helper-copy">10もんに答えるとステージクリア。まちがえても、さいごまでやればクリアだよ。</p>
+        </section>
+
+        <section class="card quiz-card" id="quiz-screen" aria-labelledby="question-title" hidden>
+          <div class="quiz-top">
+            <button class="text-button quiz-back-button" id="back-to-stages-button" type="button">← ステージ</button>
+            <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span><span id="quiz-stage-name">ステージ 1</span></p>
+            <button class="text-button quiz-restart-button" id="restart-button" type="button">やりなおす</button>
+          </div>
+
+          <div class="progress-area">
+            <div class="progress-copy">
+              <span id="question-count">ステージ 1・もんだい 1 / 10</span>
+              <span id="score-count">せいかい 0</span>
+            </div>
+            <div
+              class="progress-track"
+              id="progress-bar"
+              role="progressbar"
+              aria-label="ステージのすすみぐあい"
+              aria-valuemin="0"
+              aria-valuemax="10"
+              aria-valuenow="0"
+              aria-valuetext="10もん中、0もんおわり"
+            >
+              <div class="progress-fill" id="progress-fill"></div>
+            </div>
+          </div>
+
+          <div class="question-area">
+            <h1 class="question-label" id="question-title">もんだい <span id="question-number">1</span></h1>
+            <p class="equation" id="equation" role="img" aria-label="けいさんのもんだい" hidden>
+              <span id="first-number">6</span>
+              <span class="equation-operator" id="operator">＋</span>
+              <span id="second-number">4</span>
+              <span class="equation-operator" id="chain-operator" hidden>＋</span>
+              <span id="third-number" hidden>3</span>
+              <span class="equals-sign">＝</span>
+              <span class="question-mark" id="answer-part">?</span>
+            </p>
+            <p class="word-problem" id="word-problem" role="status" aria-live="polite" hidden></p>
+            <div class="correct-animation" id="correct-animation" aria-hidden="true" hidden>○</div>
+          </div>
+
+          <p class="answer-prompt" id="answer-prompt">こたえをえらんでね</p>
+          <div class="answer-grid" role="group" aria-labelledby="answer-prompt">
+            <button class="answer-button" type="button" data-value="0">0</button>
+            <button class="answer-button" type="button" data-value="1">1</button>
+            <button class="answer-button" type="button" data-value="2">2</button>
+            <button class="answer-button" type="button" data-value="3">3</button>
+          </div>
+
+          <p class="feedback" id="feedback" role="status" aria-live="polite" aria-atomic="true" tabindex="-1"></p>
+          <div class="quiz-actions">
+            <button class="button primary-button" id="next-button" type="button" hidden>つぎのもんだい</button>
+          </div>
+        </section>
+
+        <section class="card result-card" id="result-screen" aria-labelledby="result-title" hidden>
+          <div class="result-symbol" aria-hidden="true">✦</div>
+          <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span>ステージのけっか</p>
+          <h1 id="result-title" tabindex="-1">ステージ 1 クリア！</h1>
+          <p class="result-stage-name" id="result-stage-name">10までのけいさん</p>
+          <div class="score-display" id="result-score-display" aria-label="10もんのせいかい数">
+            <span class="score-number" id="result-score">0</span>
+            <span class="score-total">/ <span id="result-total-questions">10</span><br>もんせいかい</span>
+          </div>
+          <span class="unit-completion-badge result-unit-badge" id="result-unit-badge" hidden>★ 単元クリア</span>
+          <p class="result-message" id="result-message">さいごまでできたね！</p>
+          <div class="result-actions unit-result-actions" id="math-result-actions">
+            <button class="button primary-button" id="math-next-item-button" type="button" hidden></button>
+            <button class="button primary-button result-return-button" id="return-to-unit-list-button" type="button">単元一覧へ戻る</button>
+          </div>
+          <p class="result-next-guidance" id="math-next-item-guidance" role="status" aria-live="polite" aria-atomic="true" hidden></p>
+          <p class="helper-copy">単元一覧から、つぎにあそぶ単元をえらべるよ。</p>
+        </section>
+      </main>
+
+      <footer class="site-footer">
+        <span class="footer-sparkle" aria-hidden="true">✦</span>
+        <span>あせらず、じぶんのペースでやってみよう</span>
+      </footer>
+    </div>
+  </body>
+</html>
