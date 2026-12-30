@@ -317,8 +317,10 @@ h1 {
   color: #3c5a57;
 }
 
-.small-secondary-button:hover {
-  background: #f4faf6;
+@media (hover: hover) and (pointer: fine) {
+  .small-secondary-button:hover {
+    background: #f4faf6;
+  }
 }
 
 .dashboard-greeting {
@@ -1224,10 +1226,12 @@ button.japanese-reading-sentence,
   text-align: left;
 }
 
-button.japanese-reading-sentence:hover:not(:disabled),
-.japanese-paragraph-evidence:hover:not(:disabled) {
-  border-color: #c5ddd0;
-  background: #f2f8f4;
+@media (hover: hover) and (pointer: fine) {
+  button.japanese-reading-sentence:hover:not(:disabled),
+  .japanese-paragraph-evidence:hover:not(:disabled) {
+    border-color: #c5ddd0;
+    background: #f2f8f4;
+  }
 }
 
 .japanese-evidence-target[aria-pressed="true"] {
@@ -1316,10 +1320,12 @@ button.japanese-reading-sentence:hover:not(:disabled),
   text-align: left;
 }
 
-.japanese-choice-option:hover:not(:disabled),
-.japanese-evidence-choice:hover:not(:disabled) {
-  border-color: #9dcdb6;
-  background: #f1fbf4;
+@media (hover: hover) and (pointer: fine) {
+  .japanese-choice-option:hover:not(:disabled),
+  .japanese-evidence-choice:hover:not(:disabled) {
+    border-color: #9dcdb6;
+    background: #f1fbf4;
+  }
 }
 
 .japanese-choice-option.is-selected,
@@ -3678,10 +3684,12 @@ button.japanese-reading-sentence:hover:not(:disabled),
   transition: background-color 130ms ease, border-color 130ms ease, transform 130ms ease;
 }
 
-.answer-button:hover:not(:disabled) {
-  transform: translateY(-2px);
-  border-color: #9dcdb6;
-  background: #f1fbf4;
+@media (hover: hover) and (pointer: fine) {
+  .answer-button:hover:not(:disabled) {
+    transform: translateY(-2px);
+    border-color: #9dcdb6;
+    background: #f1fbf4;
+  }
 }
 
 .answer-button:active:not(:disabled) {
